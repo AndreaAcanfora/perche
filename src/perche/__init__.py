@@ -9,7 +9,7 @@ import duckdb
 from .rewrite import PREFIX, DuckDBCatalog, Rewriter, Source, UnsupportedQuery
 
 __all__ = ["Pipeline", "Trace", "UnsupportedQuery", "trace"]
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 
 def _ident(name: str) -> str:

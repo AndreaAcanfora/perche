@@ -1,6 +1,6 @@
 [project]
 name = "perche"
-version = "0.1.0"
+version = "0.1.1"
 description = "git blame for data: find out which source rows produced each row of a SQL query"
 readme = "README.md"
 license = "MIT"
