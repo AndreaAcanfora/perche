@@ -157,6 +157,9 @@ class Rewriter:
         if f := _from(node):
             scope.append(self.source(f.this, ctes))
         for join in node.args.get("joins") or []:
+            # SEMI and ANTI joins only filter: the right side adds no columns, like WHERE EXISTS.
+            if (join.args.get("kind") or "").upper() in ("SEMI", "ANTI"):
+                continue
             scope.append(self.source(join.this, ctes))
 
         self._exclude_from_stars(node, scope)

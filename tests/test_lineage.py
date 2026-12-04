@@ -57,6 +57,13 @@ def test_left_join_unmatched_side_is_empty(con):
     ]
 
 
+def test_semi_and_anti_join_track_only_the_left_side(con):
+    rows = run(con, "SELECT * FROM c SEMI JOIN o ON o.cust = c.id AND o.amount > 6")
+    assert rows == [((1, "Ada", "IT"), {"c": [0]})]
+    rows = run(con, "SELECT c.name FROM c ANTI JOIN o ON o.cust = c.id AND o.amount > 6 ORDER BY c.id")
+    assert rows == [(("Bob",), {"c": [1]}), (("Cy",), {"c": [2]})]
+
+
 def test_self_join_merges_per_table(con):
     rows = run(con, "SELECT a.id, b.id FROM o a JOIN o b ON a.cust = b.cust AND a.id < b.id")
     assert rows == [((10, 11), {"o": [0, 1]})]

@@ -174,7 +174,7 @@ perche raises `UnsupportedQuery` instead of guessing for `INTERSECT ALL`, `EXCEP
 
 These are accepted, but not everything they read shows up in the lineage:
 
-- **Subqueries** in `WHERE`, `SELECT` or `HAVING` (`WHERE x IN (SELECT …)`, scalar subqueries): their rows are not part of the lineage.
+- **Subqueries** in `WHERE`, `SELECT` or `HAVING` (`WHERE x IN (SELECT …)`, scalar subqueries) and the right side of `SEMI` and `ANTI` joins: their rows are not part of the lineage.
 - **Window functions:** a row's lineage is its own input row, not the whole window.
 - **`VALUES`, `UNNEST` and `LATERAL`** in `FROM` contribute no rows.
 - **Whole-row references** such as `hash(t)` or `SELECT t FROM t` see perche's hidden lineage columns as extra fields, so their values change. Name the columns instead.
