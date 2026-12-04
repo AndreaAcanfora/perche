@@ -337,13 +337,28 @@ class Rewriter:
 
     @staticmethod
     def _is_aggregate(node: exp.Select) -> bool:
+        """Whether the SELECT folds rows: GROUP BY, HAVING, or an aggregate of its own rows.
+
+        Aggregates count wherever DuckDB allows them (select list, ORDER BY,
+        QUALIFY), including inside a window (``sum(count(*)) OVER ()``), but a
+        window function itself (``count(*) OVER ()``) and aggregates of
+        subqueries do not.
+        """
         if node.args.get("group") or node.args.get("having"):
             return True
-        for e in node.expressions:
-            for agg in e.find_all(exp.AggFunc):
-                if agg.find_ancestor(exp.Window, exp.Select) is node:
+        parts = [*node.expressions, node.args.get("order"), node.args.get("qualify")]
+        for part in filter(None, parts):
+            for agg in part.find_all(exp.AggFunc):
+                if agg.find_ancestor(exp.Select) is node and not Rewriter._is_window_function(agg):
                     return True
         return False
+
+    @staticmethod
+    def _is_window_function(agg: exp.AggFunc) -> bool:
+        child, parent = agg, agg.parent
+        while isinstance(parent, (exp.Filter, exp.IgnoreNulls, exp.RespectNulls)) and child.arg_key == "this":
+            child, parent = parent, parent.parent
+        return isinstance(parent, exp.Window) and child.arg_key == "this"
 
 
 def rewrite(sql: str, tables: set[str]) -> dict:

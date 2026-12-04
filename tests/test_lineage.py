@@ -109,6 +109,22 @@ def test_window_functions_keep_row_lineage(con):
     assert rows == [((10, 12), {"o": [0]}), ((11, 12), {"o": [1]})]
 
 
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "SELECT sum(count(*)) OVER () FROM o",  # an aggregate inside a window
+        "SELECT 4 FROM o ORDER BY count(*)",  # an aggregate only in ORDER BY
+        "SELECT 4 FROM o QUALIFY sum(count(*)) OVER () > 0",  # an aggregate only in QUALIFY
+    ],
+)
+def test_aggregates_outside_the_select_list(con, sql):
+    assert run(con, sql) == [((4,), {"o": [0, 1, 2, 3]})]
+
+
+def test_window_aggregate_next_to_a_plain_aggregate(con):
+    assert run(con, "SELECT count(*) OVER (), count(*) FROM o") == [((1, 4), {"o": [0, 1, 2, 3]})]
+
+
 def test_views_and_files_are_copied(con, tmp_path):
     con.execute("CREATE VIEW it AS SELECT * FROM c WHERE country = 'IT'")
     path = tmp_path / "prices.csv"
