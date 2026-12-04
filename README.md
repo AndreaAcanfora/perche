@@ -62,6 +62,7 @@ Python 3.10+. The only dependencies are `duckdb` and `sqlglot`.
 perche QUERY                  # the result, with how many source rows feed each row
 perche QUERY --row N          # the source rows behind row N
 perche QUERY --row N --json   # the same, as JSON
+perche QUERY --json           # the first 50 rows and their lineage, as JSON (--limit N for more)
 perche QUERY --db shop.duckdb # query tables in a DuckDB database (opened read-only)
 perche QUERY --sql            # print the rewritten query perche runs
 perche - < query.sql          # read the query from stdin

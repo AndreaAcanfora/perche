@@ -124,7 +124,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("query", help="SQL query, or - to read it from stdin")
     p.add_argument("-r", "--row", type=int, help="show the source rows behind result row N")
     p.add_argument("--db", help="DuckDB database file to query (opened read-only)")
-    p.add_argument("--limit", type=int, default=50, help="result rows to print (default 50)")
+    p.add_argument("--limit", type=int, default=50, help="result rows to print, also with --json (default 50)")
     p.add_argument("--json", action="store_true", help="print machine-readable JSON")
     p.add_argument("--sql", action="store_true", help="print the rewritten query and exit")
     p.add_argument("--version", action="version", version=f"perche {__version__}")
@@ -162,15 +162,13 @@ def main(argv: list[str] | None = None) -> int:
             print(_table(header, [[_cell(r[h]) for h in header] for r in rows], "  "))
         return 0
 
+    shown = t.rows[: args.limit]
     if args.json:
-        out = [
-            {"row": dict(zip(t.columns, r)), "lineage": lin}
-            for r, lin in zip(t.rows, t.lineage)
-        ]
+        # Like the table, only the first --limit rows: lineage of every row can be huge.
+        out = [{"row": dict(zip(t.columns, r)), "lineage": t.lineage_of(i)} for i, r in enumerate(shown)]
         print(json.dumps(out, default=_json_default, indent=2, ensure_ascii=False))
         return 0
 
-    shown = t.rows[: args.limit]
     body = [
         [str(i), *(_cell(v) for v in r), "  ".join(f"{k}:{n}" for k, n in counts.items())]
         for i, (r, counts) in enumerate(zip(shown, t.counts(args.limit)))

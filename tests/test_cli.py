@@ -46,3 +46,9 @@ def test_db_file(tmp_path, capsys):
         con.execute("CREATE TABLE t AS SELECT range AS x FROM range(5)")
     assert main(["SELECT sum(x) FROM t WHERE x > 2", "--db", str(db), "--json"]) == 0
     assert json.loads(capsys.readouterr().out) == [{"row": {"sum(x)": 7}, "lineage": {"t": [3, 4]}}]
+
+
+def test_json_respects_limit(capsys):
+    assert main([f"SELECT * FROM '{EXAMPLES}/orders.csv'", "--json", "--limit", "2"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert [d["lineage"] for d in data] == [{f"{EXAMPLES}/orders.csv": [0]}, {f"{EXAMPLES}/orders.csv": [1]}]
