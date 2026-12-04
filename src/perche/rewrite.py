@@ -171,6 +171,9 @@ class Rewriter:
                 raise UnsupportedQuery("DISTINCT ON is not supported yet")
             if aggregate:
                 raise UnsupportedQuery("DISTINCT together with aggregation is not supported yet")
+            if any(w.find_ancestor(exp.Select) is node for e in node.expressions for w in e.find_all(exp.Window)):
+                # GROUP BY ALL cannot group on a window function.
+                raise UnsupportedQuery("DISTINCT together with window functions is not supported yet")
             # SELECT DISTINCT a, b  ==  SELECT a, b ... GROUP BY ALL
             node.set("distinct", None)
             node.set("group", exp.Group(all=True))

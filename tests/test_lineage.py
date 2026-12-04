@@ -168,6 +168,7 @@ def test_why_returns_source_rows(con):
         "SELECT cust FROM o INTERSECT ALL SELECT id FROM c",
         "SELECT cust FROM o EXCEPT ALL SELECT id FROM c",
         "SELECT DISTINCT ON (country) name FROM c",
+        "SELECT DISTINCT country, count(*) OVER (PARTITION BY country) FROM c",
         "WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM r WHERE n < 3) SELECT n FROM r",
         "INSERT INTO c VALUES (4, 'D', 'DE')",
     ],

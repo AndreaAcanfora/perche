@@ -171,7 +171,7 @@ Lineage for an aggregate holds every input row id of its group, so a query that 
 
 ## Not tracked yet
 
-perche raises `UnsupportedQuery` instead of guessing for `INTERSECT ALL`, `EXCEPT ALL`, recursive CTEs, `DISTINCT ON` and `DISTINCT` combined with aggregation.
+perche raises `UnsupportedQuery` instead of guessing for `INTERSECT ALL`, `EXCEPT ALL`, recursive CTEs, `DISTINCT ON` and `DISTINCT` combined with aggregation or window functions.
 
 These are accepted, but not everything they read shows up in the lineage:
 
